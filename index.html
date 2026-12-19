@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Abhrankan Chakrabarti: cryptography, computational number theory, digital forensics, and Linux systems projects.">
   <title>Abhrankan Chakrabarti</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -18,7 +28,7 @@
       --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         color-scheme: dark;
         --bg: #0b1117;
         --surface: #131b24;
@@ -28,6 +38,16 @@
         --accent: #2dd4bf;
         --accent-hover: #5eead4;
       }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1117;
+      --surface: #131b24;
+      --ink: #e6edf3;
+      --muted: #94a3b8;
+      --border: #253241;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
     }
     * { box-sizing: border-box; }
     html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -56,8 +76,27 @@
     }
     .nav-links {
       display: flex;
+      align-items: center;
       gap: 20px;
       flex-wrap: wrap;
+    }
+    .theme-toggle {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: 500 0.85rem/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-toggle:hover, .theme-toggle:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .nav-links a {
       color: var(--muted);
@@ -116,10 +155,13 @@
       text-decoration: none;
     }
     @media (prefers-color-scheme: dark) {
-      .btn,
-      .btn:hover,
-      .btn:focus-visible { color: #0b1117; }
+      :root:not([data-theme="light"]) .btn,
+      :root:not([data-theme="light"]) .btn:hover,
+      :root:not([data-theme="light"]) .btn:focus-visible { color: #0b1117; }
     }
+    :root[data-theme="dark"] .btn,
+    :root[data-theme="dark"] .btn:hover,
+    :root[data-theme="dark"] .btn:focus-visible { color: #0b1117; }
     .btn-secondary {
       display: inline-block;
       padding: 9px 16px;
@@ -217,6 +259,7 @@
           <a href="#about">About</a>
           <a href="#projects">Projects</a>
           <a href="#links">Links</a>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">Theme</button>
         </div>
       </nav>
     </div>
@@ -347,5 +390,41 @@
   <footer>
     <div class="wrap">&copy; 2026 Abhrankan Chakrabarti</div>
   </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      var root = document.documentElement;
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      function currentTheme() {
+        var explicit = root.getAttribute("data-theme");
+        if (explicit === "light" || explicit === "dark") return explicit;
+        return mq && mq.matches ? "dark" : "light";
+      }
+
+      function syncButton() {
+        var isDark = currentTheme() === "dark";
+        btn.textContent = isDark ? "Light" : "Dark";
+        btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      }
+
+      btn.addEventListener("click", function () {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        syncButton();
+      });
+
+      if (mq && mq.addEventListener) {
+        mq.addEventListener("change", function () {
+          if (!root.getAttribute("data-theme")) syncButton();
+        });
+      }
+
+      syncButton();
+    })();
+  </script>
 </body>
 </html>

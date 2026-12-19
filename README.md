@@ -4,7 +4,7 @@ Minimalist, single-file developer portfolio hosted on Neocities at [https://abhr
 
 ## Contents
 
-- `index.html` — self-contained responsive homepage with automatic light/dark theming, embedded CSS, and zero external dependencies.
+- `index.html` — self-contained responsive homepage with automatic + manual light/dark theme switching (`localStorage`-persisted), embedded CSS, and zero external dependencies.
 
 ## Featured Links
 
